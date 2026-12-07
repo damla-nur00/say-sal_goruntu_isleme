@@ -1,0 +1,13 @@
+train: ../train/images
+val: ../valid/images
+test: ../test/images
+
+nc: 2
+names: ['person', 'weapon']
+
+roboflow:
+  workspace: wisarut-hakaen-q9qv8
+  project: weapon-detection-cctv-v3-dataset
+  version: 1
+  license: CC BY 4.0
+  url: https://universe.roboflow.com/wisarut-hakaen-q9qv8/weapon-detection-cctv-v3-dataset/dataset/1

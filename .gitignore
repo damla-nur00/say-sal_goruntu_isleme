@@ -1,0 +1,12 @@
+# Veri seti (Roboflow'dan indirilir, README'ye bakın)
+train/
+valid/
+test/
+# Üretilen veriler ve model çıktıları
+islenmis_veri/
+runs/
+*.pt
+*.cache
+# Python / Jupyter
+__pycache__/
+.ipynb_checkpoints/

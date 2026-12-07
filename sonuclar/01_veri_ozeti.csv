@@ -1,0 +1,4 @@
+split,goruntu,person,weapon
+train,3618,5092,4258
+valid,539,540,512
+test,264,378,72
