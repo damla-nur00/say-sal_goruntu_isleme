@@ -34,14 +34,40 @@ pip install ultralytics opencv-python scikit-image scikit-learn pandas matplotli
 ```
 Notebook'ları sırayla (01 → 07) çalıştırın. 05 numaralı eğitim GPU ile birkaç saat sürebilir (`EPOCHS` ayarlanabilir).
 
-## Şu ana kadarki sonuçlar — HOG + SVM (03)
+## Sonuçlar
+
+### 1. Klasik yöntem — HOG + SVM (03)
 | Ön işleme | Doğruluk | Silah F1 |
 |---|---|---|
 | orijinal | 0.739 | 0.521 |
 | **medyan 3×3** | **0.766** | **0.539** |
 | CLAHE | 0.731 | 0.500 |
 | histogram eşitleme | 0.696 | 0.404 |
-| düşük çözünürlük /4 | 0.717 | 0.447 |
 | karanlık (γ=3) | 0.615 | 0.397 |
 
-Veri setindeki tuz-biber gürültüsü nedeniyle **medyan filtre** en iyi ön işleme olmuştur; karartma ise başarıyı en çok düşüren bozulmadır.
+### 2. YOLO11n — ön işleme varyantları, test kümesi (05)
+| Varyant | mAP@0.5 | Silah AP@0.5 |
+|---|---|---|
+| **keskinleştirme** | **0.735** | **0.734** |
+| histogram eşitleme | 0.730 | 0.692 |
+| CLAHE | 0.708 | 0.700 |
+| medyan | 0.704 | 0.677 |
+| karanlık augment | 0.694 | 0.684 |
+| orijinal | 0.688 | 0.644 |
+| karanlık (γ=3) | 0.637 | 0.679 |
+| sadece kenar (Sobel) | 0.630 | 0.607 |
+| düşük çözünürlük ÷4 | 0.628 | 0.649 |
+
+### 3. Dayanıklılık ve restorasyon (06)
+- **Karanlık augment** ile eğitilen model, çok karanlık görüntülerde (γ=5) orijinal modelin 2.5 katı başarı verdi (0.465'e karşı 0.187).
+- **Medyan filtre** tuz-biber gürültüsüne karşı modeli neredeyse bağışık yaptı (%20 gürültüde 0.576'ya karşı 0.207), ama Gauss gürültüsünde zarar verdi.
+- Yeniden eğitim olmadan restorasyon, kaybedilen başarının önemli kısmını geri kazandırdı:
+  düşük kontrast + CLAHE **%81**, tuz-biber + medyan **%74**, karanlık + otomatik gamma **%59**.
+- Yanlış filtre zarar verir: tuz-biber gürültüsüne Gauss filtre başarıyı 0.472'den 0.268'e düşürdü.
+
+![Dayanıklılık](sonuclar/06_dayaniklilik_map50.png)
+![Restorasyon](sonuclar/06_restorasyon.png)
+
+Ayrıntılı yorumlar her notebook'un sonunda ve `07_sonuclar_ve_demo.ipynb` içindedir.
+
+> Eğitilmiş model ağırlıkları (`runs/`) depoya eklenmemiştir; 05 numaralı notebook çalıştırılarak yeniden üretilebilir.
