@@ -1,0 +1,1 @@
+# say-sal_goruntu_isleme
