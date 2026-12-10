@@ -8,16 +8,18 @@ tespit başarısına etkisini deneylerle inceleyen proje.
 [Weapon Detection CCTV v3 (Roboflow, CC BY 4.0)](https://universe.roboflow.com/wisarut-hakaen-q9qv8/weapon-detection-cctv-v3-dataset)
 — 4421 görüntü, 416×416, YOLO formatı, 2 sınıf: `person`, `weapon`.
 
-Görüntüler depoya eklenmedi. Veri setini **YOLOv8** formatında indirip `train/`, `valid/`, `test/` klasörlerini
-proje klasörüne koyun.
+Görüntüler depoya eklenmedi. Veri setinin **v3** sürümünü **YOLOv8** formatında indirip `train/`, `valid/`, `test/` klasörlerini
+proje klasörüne koyun. Sonra **`01_veri_kesfi.ipynb`'yi çalıştırın**: en baştaki hücre görüntüleri sızıntısız bölmeye
+(`sonuclar/01_yeni_bolme.csv`) göre klasörlere taşır. Dosya adlarıyla eşleştirdiği için aynı sürüm (v3) indirilmelidir.
+Not: Windows'ta bazı dosya adları çok uzun olduğu için proje klasörünü kısa bir yola koyun (ör. `C:\projeler\silah_tespiti`).
 
 > Not: Veri seti Roboflow tarafından zaten **gri tonlamaya** çevrilmiş ve **tuz-biber gürültüsü** eklenmiştir.
 > Bu nedenle renkli → siyah-beyaz karşılaştırması yerine diğer görüntü işleme etkileri incelenmiştir.
 
 > **Veri sızıntısı ve yeniden bölme:** Roboflow'un hazır bölmesinde test görüntülerinin %31'inin eğitimde neredeyse aynısı vardı
 > (aynı CCTV videosunun ardışık kareleri). `01_veri_kesfi.ipynb` içerik benzerliğiyle sahneleri bulur ve veri setini **sahneye göre**
-> yeniden böler (train 3594 / valid 489 / test 338 görüntü; test'te 406 silah). İndirdikten sonra önce 01'i çalıştırın: dosyaları
-> yeni bölümlerine taşır (silmez). Orijinal bölme `sonuclar/01_roboflow_bolme.csv`, yeni bölme `sonuclar/01_yeni_bolme.csv` dosyasındadır.
+> yeniden böler (train 3594 / valid 489 / test 338 görüntü; test'te 406 silah). 01'in ilk hücresi bu bölmeyi uygular:
+> dosyaları yeni bölümlerine taşır (silmez), dosyalar zaten yerindeyse hiçbir şey yapmaz. Orijinal bölme `sonuclar/01_roboflow_bolme.csv`, yeni bölme `sonuclar/01_yeni_bolme.csv` dosyasındadır.
 
 ## Notebook'lar
 | # | Notebook | İçerik |

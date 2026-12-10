@@ -454,7 +454,7 @@ def scene_split(S, scenes, n_weapons, thr=0.75, max_scene=40, targets=(0.80, 0.1
 
 def apply_split(names, new_split, root=DATA_ROOT):
     """Görüntüleri (ve etiketlerini) yeni bölümlerine taşır. Hiçbir dosya silinmez; zaten yerindeyse dokunmaz.
-    Ultralytics etiket önbelleklerini (labels.cache) siler. Taşınan görüntü sayısını döndürür."""
+    Bir şey taşındıysa Ultralytics etiket önbelleklerini (labels.cache) siler. Taşınan görüntü sayısını döndürür."""
     tasinan = 0
     for name, s in zip(names, new_split):
         src = find_image(name, root)
@@ -466,6 +466,7 @@ def apply_split(names, new_split, root=DATA_ROOT):
         if lab.exists():
             shutil.move(str(lab), str(label_path_for(dst)))
         tasinan += 1
-    for c in Path(root).glob("*/labels.cache"):
-        c.unlink()
+    if tasinan:                                   # sadece bir şey taşındıysa önbellekler eskimiştir
+        for c in Path(root).glob("*/labels.cache"):
+            c.unlink()
     return tasinan
