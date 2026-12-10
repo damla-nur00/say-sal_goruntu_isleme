@@ -358,3 +358,114 @@ def make_eval_set(fn, split="test", src_root=DATA_ROOT):
     y.write_text(f"path: {root}\ntrain: images\nval: images\ntest: images\nnc: 2\nnames: ['person', 'weapon']\n",
                  encoding="utf-8")
     return y
+
+
+# ----------------------------------------------------------------------------
+# Veri sızıntısı: içerik benzerliği, sahne grupları ve sahneye göre bölme
+# ----------------------------------------------------------------------------
+def find_image(name, root=DATA_ROOT):
+    """Bir görüntü dosyasının şu an hangi bölümde (train/valid/test) olduğunu bulup yolunu döndürür."""
+    for s in SPLITS:
+        p = Path(root) / s / "images" / name
+        if p.exists():
+            return p
+    raise FileNotFoundError(name)
+
+
+def image_embeddings(paths, size=32):
+    """Her görüntü için küçük bir 'parmak izi' vektörü ve yatay aynalanmış hali.
+    32x32'ye küçült -> 3x3 medyan (tuz-biber gürültüsünün etkisini azaltır) -> ortalamayı çıkar -> birim uzunluk.
+    İki vektörün iç çarpımı, iki görüntünün korelasyonudur (1 = aynı, 0 = ilgisiz)."""
+    X, XF = [], []
+    for p in paths:
+        g = cv2.resize(cv2.imread(str(p), cv2.IMREAD_GRAYSCALE), (size, size), interpolation=cv2.INTER_AREA)
+        g = cv2.medianBlur(g, 3).astype(np.float32)
+        X.append(g.ravel()); XF.append(g[:, ::-1].ravel())
+    def nrm(M):
+        M = M - M.mean(1, keepdims=True)
+        return M / (np.linalg.norm(M, axis=1, keepdims=True) + 1e-6)
+    return nrm(np.stack(X)), nrm(np.stack(XF))
+
+
+def similarity_matrix(X, XF):
+    """Tüm görüntü çiftleri için benzerlik; Roboflow kopyaları aynalanmış olabileceği için aynalı hali de dikkate alınır."""
+    S = np.maximum(X @ X.T, X @ XF.T)
+    np.fill_diagonal(S, 0)
+    return S
+
+
+def scene_groups(S, names, thr=0.75, name_thr=0.50):
+    """Benzer görüntüleri sahne gruplarına toplar.
+    1) Ortalama bağlantılı hiyerarşik kümeleme: bir görüntü, grubun geneline ortalama > thr benziyorsa gruba girer
+       (tek bağlantılı kümelemedeki 'zincirleme' ile alakasız görüntülerin birleşmesini önler).
+    2) Roboflow'un aynı kaynaktan ürettiği kopyalar (dosya adında '.rf.' öncesi aynı) birbirine > name_thr
+       benziyorsa aynı gruba alınır ('1.png' gibi genel adlar farklı fotoğraflarda tekrar ettiği için benzerlik şartı var).
+    Dönen dizi: her görüntünün sahne numarası (0 = en büyük sahne)."""
+    from collections import defaultdict
+    from scipy.cluster.hierarchy import linkage, fcluster
+    from scipy.spatial.distance import squareform
+    D = np.clip(1 - (S + S.T) / 2, 0, 2)
+    np.fill_diagonal(D, 0)
+    kume = fcluster(linkage(squareform(D, checks=False), method="average"), t=1 - thr, criterion="distance")
+    par = {k: k for k in set(kume)}
+    def bul(a):
+        while par[a] != a:
+            par[a] = par[par[a]]; a = par[a]
+        return a
+    ad = defaultdict(list)
+    for i, n in enumerate(names):
+        ad[n.split(".rf.")[0]].append(i)
+    for idx in ad.values():
+        for a in idx:
+            for b in idx:
+                if a < b and S[a, b] > name_thr:
+                    par[bul(kume[a])] = bul(kume[b])
+    sahne = np.array([bul(k) for k in kume])
+    sira = {s: i for i, s in enumerate(sorted(set(sahne), key=lambda s: (-(sahne == s).sum(), s)))}
+    return np.array([sira[s] for s in sahne])
+
+
+def scene_split(S, scenes, n_weapons, thr=0.75, max_scene=40, targets=(0.80, 0.12, 0.08), seed=0):
+    """Sahneleri bütün halinde train/valid/test'e dağıtır.
+    - Başka bir sahneyle benzerliği > thr olan (bağlantılı) sahneler ve max_scene'den büyük sahneler train'de kalır;
+      böylece valid/test'teki hiçbir görüntünün train'de benzeri olmaz.
+    - Diğer sahneler rastgele sırayla, görüntü ve silah sayısı hedefin en çok gerisinde kalan bölüme (valid/test) gider."""
+    hedef = dict(zip(SPLITS, targets))
+    sahneler = np.unique(scenes)
+    order = np.argsort(scenes, kind="stable")
+    starts = np.searchsorted(scenes[order], sahneler)
+    B = np.maximum.reduceat(np.maximum.reduceat(S[:, order], starts, axis=1)[order], starts, axis=0)
+    np.fill_diagonal(B, 0)
+    bagli = (B > thr).any(1)
+    n = np.bincount(scenes, minlength=len(sahneler)); w = np.bincount(scenes, weights=n_weapons, minlength=len(sahneler))
+    N, W = n.sum(), w.sum()
+    bolum = np.array(["train"] * len(sahneler), dtype=object)
+    say = {"valid": [0, 0], "test": [0, 0]}
+    for k in np.random.default_rng(seed).permutation(len(sahneler)):
+        if n[k] > max_scene or bagli[k]:
+            continue
+        acik = {s: (hedef[s] - say[s][0] / N) + (hedef[s] - say[s][1] / W) for s in say}
+        s = max(acik, key=acik.get)
+        if acik[s] <= 0:
+            continue
+        bolum[k] = s; say[s][0] += n[k]; say[s][1] += w[k]
+    return bolum[scenes]
+
+
+def apply_split(names, new_split, root=DATA_ROOT):
+    """Görüntüleri (ve etiketlerini) yeni bölümlerine taşır. Hiçbir dosya silinmez; zaten yerindeyse dokunmaz.
+    Ultralytics etiket önbelleklerini (labels.cache) siler. Taşınan görüntü sayısını döndürür."""
+    tasinan = 0
+    for name, s in zip(names, new_split):
+        src = find_image(name, root)
+        if src.parent.parent.name == s:
+            continue
+        dst = Path(root) / s / "images" / name
+        shutil.move(str(src), str(dst))
+        lab = label_path_for(src)
+        if lab.exists():
+            shutil.move(str(lab), str(label_path_for(dst)))
+        tasinan += 1
+    for c in Path(root).glob("*/labels.cache"):
+        c.unlink()
+    return tasinan

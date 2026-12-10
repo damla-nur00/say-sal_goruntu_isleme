@@ -10,3 +10,5 @@ runs/
 # Python / Jupyter
 __pycache__/
 .ipynb_checkpoints/
+# Eski (Roboflow bölmesi) modeller ve sonuçlar
+eski_roboflow_bolme/

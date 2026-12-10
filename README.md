@@ -14,10 +14,15 @@ proje klasörüne koyun.
 > Not: Veri seti Roboflow tarafından zaten **gri tonlamaya** çevrilmiş ve **tuz-biber gürültüsü** eklenmiştir.
 > Bu nedenle renkli → siyah-beyaz karşılaştırması yerine diğer görüntü işleme etkileri incelenmiştir.
 
+> **Veri sızıntısı ve yeniden bölme:** Roboflow'un hazır bölmesinde test görüntülerinin %31'inin eğitimde neredeyse aynısı vardı
+> (aynı CCTV videosunun ardışık kareleri). `01_veri_kesfi.ipynb` içerik benzerliğiyle sahneleri bulur ve veri setini **sahneye göre**
+> yeniden böler (train 3594 / valid 489 / test 338 görüntü; test'te 406 silah). İndirdikten sonra önce 01'i çalıştırın: dosyaları
+> yeni bölümlerine taşır (silmez). Orijinal bölme `sonuclar/01_roboflow_bolme.csv`, yeni bölme `sonuclar/01_yeni_bolme.csv` dosyasındadır.
+
 ## Notebook'lar
 | # | Notebook | İçerik |
 |---|---|---|
-| 01 | `01_veri_kesfi.ipynb` | Sınıf/kutu dağılımları, parlaklık histogramları, gri tonlama ve gürültü kontrolü, veri sızıntısı kontrolü |
+| 01 | `01_veri_kesfi.ipynb` | Sınıf/kutu dağılımları, parlaklık histogramları, gri tonlama ve gürültü kontrolü, veri sızıntısı kontrolü ve sahneye göre yeniden bölme |
 | 02 | `02_goruntu_isleme_teknikleri.ipynb` | Nokta işlemleri, histogram eşitleme/CLAHE, gürültü ve filtreler, keskinleştirme, kenar tespiti, morfoloji, Fourier, CCTV bozulmaları (PSNR/SSIM ile) |
 | 03 | `03_klasik_yontem_hog_svm.ipynb` | HOG öznitelikleri + SVM; 11 farklı ön işlemenin karşılaştırılması |
 | 04 | `04_veri_varyantlari.ipynb` | Ön işlemeli veri seti varyantlarının oluşturulması |
@@ -32,38 +37,43 @@ Tüm görüntü işleme fonksiyonları `dip_utils.py` dosyasındadır. Grafikler
 pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
 pip install ultralytics opencv-python scikit-image scikit-learn pandas matplotlib jupyter
 ```
-Notebook'ları sırayla (01 → 07) çalıştırın. 05 numaralı eğitim GPU ile birkaç saat sürebilir (`EPOCHS` ayarlanabilir).
+Notebook'ları sırayla (01 → 07) çalıştırın. 05 numaralı eğitim GPU ile yaklaşık 1 saat sürer (RTX 4060) (`EPOCHS` ayarlanabilir).
 
 ## Sonuçlar
+Bütün sonuçlar sahneye göre bölünmüş, sızıntısız test kümesinde ölçülmüştür. Temel model **orijinal**dir.
 
 ### 1. Klasik yöntem — HOG + SVM (03)
 | Ön işleme | Doğruluk | Silah F1 |
 |---|---|---|
-| orijinal | 0.739 | 0.521 |
-| **medyan 3×3** | **0.766** | **0.539** |
-| CLAHE | 0.731 | 0.500 |
-| histogram eşitleme | 0.696 | 0.404 |
-| karanlık (γ=3) | 0.615 | 0.397 |
+| orijinal | 0.637 | 0.614 |
+| **medyan 3×3** | **0.664** | **0.635** |
+| CLAHE | 0.626 | 0.611 |
+| histogram eşitleme | 0.618 | 0.598 |
+| keskinleştirme | 0.606 | 0.580 |
+| karanlık (γ=3) | 0.563 | 0.568 |
 
 ### 2. YOLO11n — ön işleme varyantları, test kümesi (05)
 | Varyant | mAP@0.5 | Silah AP@0.5 |
 |---|---|---|
-| **keskinleştirme** | **0.735** | **0.734** |
-| histogram eşitleme | 0.730 | 0.692 |
-| CLAHE | 0.708 | 0.700 |
-| medyan | 0.704 | 0.677 |
-| karanlık augment | 0.694 | 0.684 |
-| orijinal | 0.688 | 0.644 |
-| karanlık (γ=3) | 0.637 | 0.679 |
-| sadece kenar (Sobel) | 0.630 | 0.607 |
-| düşük çözünürlük ÷4 | 0.628 | 0.649 |
+| **medyan** | **0.734** | **0.661** |
+| CLAHE | 0.733 | 0.646 |
+| histogram eşitleme | 0.728 | 0.639 |
+| orijinal (temel model) | 0.723 | 0.639 |
+| keskinleştirme | 0.711 | 0.622 |
+| karanlık augment | 0.709 | 0.631 |
+| düşük çözünürlük ÷4 | 0.704 | 0.614 |
+| sadece kenar (Sobel) | 0.693 | 0.617 |
+| karanlık (γ=3) | 0.665 | 0.575 |
+
+Görüntüyü iyileştiren ön işlemeler orijinalle aynı düzeyde (±1 puan), bilgi yok eden dönüşümler 2–6 puan kaybettiriyor.
+Sızıntılı Roboflow bölmesinde keskinleştirme 0.735 ile en iyi görünüyordu; sızıntısız test kümesinde bu üstünlük kayboldu.
 
 ### 3. Dayanıklılık ve restorasyon (06)
-- **Karanlık augment** ile eğitilen model, çok karanlık görüntülerde (γ=5) orijinal modelin 2.5 katı başarı verdi (0.465'e karşı 0.187).
-- **Medyan filtre** tuz-biber gürültüsüne karşı modeli neredeyse bağışık yaptı (%20 gürültüde 0.576'ya karşı 0.207), ama Gauss gürültüsünde zarar verdi.
+- **Karanlık augment** ile eğitilen model, çok karanlık görüntülerde (γ=5) orijinal modelin yaklaşık 2 katı başarı verdi (0.598'e karşı 0.317).
+- **Medyan filtre** tuz-biber gürültüsüne karşı modeli neredeyse bağışık yaptı (%20 gürültüde 0.561'e karşı 0.331), ama Gauss gürültüsünde zarar verdi.
 - Yeniden eğitim olmadan restorasyon, kaybedilen başarının önemli kısmını geri kazandırdı:
-  düşük kontrast + CLAHE **%81**, tuz-biber + medyan **%74**, karanlık + otomatik gamma **%59**.
-- Yanlış filtre zarar verir: tuz-biber gürültüsüne Gauss filtre başarıyı 0.472'den 0.268'e düşürdü.
+  tuz-biber + medyan kaybın **tamamını**, düşük kontrast + CLAHE **%78**'ini, Gauss gürültü + bilateral **%58**'ini.
+- Yanlış filtre zarar verir: tuz-biber gürültüsüne Gauss filtre başarıyı 0.587'den 0.419'a düşürdü.
 
 ![Dayanıklılık](sonuclar/06_dayaniklilik_map50.png)
 ![Restorasyon](sonuclar/06_restorasyon.png)
