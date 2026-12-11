@@ -25,7 +25,7 @@ Not: Windows'ta bazı dosya adları çok uzun olduğu için proje klasörünü k
 | # | Notebook | İçerik |
 |---|---|---|
 | 01 | `01_veri_kesfi.ipynb` | Sınıf/kutu dağılımları, parlaklık histogramları, gri tonlama ve gürültü kontrolü, veri sızıntısı kontrolü ve sahneye göre yeniden bölme |
-| 02 | `02_goruntu_isleme_teknikleri.ipynb` | Nokta işlemleri, histogram eşitleme/CLAHE, gürültü ve filtreler, keskinleştirme, kenar tespiti, morfoloji, Fourier, CCTV bozulmaları (PSNR/SSIM ile) |
+| 02 | `02_goruntu_isleme_teknikleri.ipynb` | Projede kullanılan teknikler: nokta işlemleri, histogram eşitleme/CLAHE, gürültü ve filtreler, keskinleştirme, Sobel kenar, CCTV bozulmaları (PSNR/SSIM ile) |
 | 03 | `03_klasik_yontem_hog_svm.ipynb` | HOG öznitelikleri + SVM; 11 farklı ön işlemenin karşılaştırılması |
 | 04 | `04_veri_varyantlari.ipynb` | Ön işlemeli veri seti varyantlarının oluşturulması |
 | 05 | `05_yolo_egitim.ipynb` | Her varyant için YOLO11n eğitimi ve karşılaştırma |
@@ -36,8 +36,9 @@ Tüm görüntü işleme fonksiyonları `dip_utils.py` dosyasındadır. Grafikler
 
 ## Kurulum
 ```bash
-pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
-pip install ultralytics opencv-python scikit-image scikit-learn pandas matplotlib jupyter
+py -3.12 -m venv .venv                 # sanal ortam (Python 3.12)
+.venv\Scripts\activate                 # Windows (Linux/Mac: source .venv/bin/activate)
+pip install -r requirements.txt        # sonuçların üretildiği sürümler (PyTorch: CUDA 12.8 / NVIDIA GPU)
 ```
 Notebook'ları sırayla (01 → 07) çalıştırın. 05 numaralı eğitim GPU ile yaklaşık 1 saat sürer (RTX 4060) (`EPOCHS` ayarlanabilir).
 
@@ -69,6 +70,17 @@ Bütün sonuçlar sahneye göre bölünmüş, sızıntısız test kümesinde öl
 
 Görüntüyü iyileştiren ön işlemeler orijinalle aynı düzeyde (±1 puan), bilgi yok eden dönüşümler 2–6 puan kaybettiriyor.
 Sızıntılı Roboflow bölmesinde keskinleştirme 0.735 ile en iyi görünüyordu; sızıntısız test kümesinde bu üstünlük kayboldu.
+
+### 2b. Daha büyük model — orijinal veri (05'in son bölümü)
+| Model | Kişi AP@0.5 | Silah AP@0.5 | mAP@0.5 |
+|---|---|---|---|
+| YOLO11n, 416, 30 epoch (temel) | 0.808 | 0.639 | 0.723 |
+| YOLO11s, 416, 100 epoch | 0.836 | 0.697 | 0.766 |
+| **YOLO11s, 640, 100 epoch** | **0.837** | **0.707** | **0.772** |
+| YOLO11m, 416, 100 epoch | 0.822 | 0.684 | 0.753 |
+
+Modeli büyütmek ön işlemeden çok daha fazla kazandırdı (YOLO11s: +4.3 puan). YOLO11m'nin daha kötü çıkması,
+başarıyı artık verinin çeşitliliğinin sınırladığını gösteriyor.
 
 ### 3. Dayanıklılık ve restorasyon (06)
 - **Karanlık augment** ile eğitilen model, çok karanlık görüntülerde (γ=5) orijinal modelin yaklaşık 2 katı başarı verdi (0.598'e karşı 0.317).

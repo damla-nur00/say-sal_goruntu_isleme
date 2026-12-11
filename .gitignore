@@ -12,3 +12,9 @@ __pycache__/
 .ipynb_checkpoints/
 # Eski (Roboflow bölmesi) modeller ve sonuçlar
 eski_roboflow_bolme/
+# Örnek videolar (Mixkit lisansı, yeniden dağıtılamaz)
+ornek_videolar/
+# .py dosyalarının ürettiği ara grafikler
+sonuclar/py_grafikler/
+# Sanal ortam
+.venv/

@@ -1,0 +1,19 @@
+# Silah tespiti projesi: gereklilikler (sonuçlar bu sürümlerle üretildi, Python 3.12)
+# GPU (NVIDIA, CUDA 12.8) için PyTorch:
+--extra-index-url https://download.pytorch.org/whl/cu128
+torch==2.11.0+cu128
+torchvision==0.26.0+cu128
+
+ultralytics==8.4.230
+opencv-python==5.1.0.95
+numpy==2.5.5
+pandas==3.1.1
+matplotlib==3.11.2
+scikit-image==0.26.0
+scikit-learn==1.9.1
+scipy==1.18.1
+Jinja2==3.1.6          # pandas tablo renklendirme (Styler)
+
+# Notebook'ları çalıştırmak için
+ipykernel==7.4.0
+nbconvert==7.18.0
