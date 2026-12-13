@@ -25,12 +25,11 @@ Not: Windows'ta bazı dosya adları çok uzun olduğu için proje klasörünü k
 | # | Notebook | İçerik |
 |---|---|---|
 | 01 | `01_veri_kesfi.ipynb` | Sınıf/kutu dağılımları, parlaklık histogramları, gri tonlama ve gürültü kontrolü, veri sızıntısı kontrolü ve sahneye göre yeniden bölme |
-| 02 | `02_goruntu_isleme_teknikleri.ipynb` | Projede kullanılan teknikler: nokta işlemleri, histogram eşitleme/CLAHE, gürültü ve filtreler, keskinleştirme, Sobel kenar, CCTV bozulmaları (PSNR/SSIM ile) |
-| 03 | `03_klasik_yontem_hog_svm.ipynb` | HOG öznitelikleri + SVM; 11 farklı ön işlemenin karşılaştırılması |
-| 04 | `04_veri_varyantlari.ipynb` | Ön işlemeli veri seti varyantlarının oluşturulması |
-| 05 | `05_yolo_egitim.ipynb` | Her varyant için YOLO11n eğitimi ve karşılaştırma |
-| 06 | `06_dayaniklilik_testleri.ipynb` | Bozulma şiddetine göre başarı düşüşü ve görüntü restorasyonu ile geri kazanım |
-| 07 | `07_sonuclar_ve_demo.ipynb` | Sonuçların özeti, web kamerası / video ile canlı tespit |
+| 02 | `02_klasik_yontem_hog_svm.ipynb` | HOG öznitelikleri + SVM; 11 farklı ön işlemenin karşılaştırılması |
+| 03 | `03_veri_varyantlari.ipynb` | Ön işlemeli veri seti varyantlarının oluşturulması |
+| 04 | `04_yolo_egitim.ipynb` | Her varyant için YOLO11n eğitimi ve karşılaştırma |
+| 05 | `05_dayaniklilik_testleri.ipynb` | Bozulma şiddetine göre başarı düşüşü ve görüntü restorasyonu ile geri kazanım |
+| 06 | `06_sonuclar_ve_demo.ipynb` | Sonuçların özeti, web kamerası / video ile canlı tespit |
 
 Tüm görüntü işleme fonksiyonları `dip_utils.py` dosyasındadır. Grafikler ve tablolar `sonuclar/` klasörüne kaydedilir.
 
@@ -40,12 +39,12 @@ py -3.12 -m venv .venv                 # sanal ortam (Python 3.12)
 .venv\Scripts\activate                 # Windows (Linux/Mac: source .venv/bin/activate)
 pip install -r requirements.txt        # sonuçların üretildiği sürümler (PyTorch: CUDA 12.8 / NVIDIA GPU)
 ```
-Notebook'ları sırayla (01 → 07) çalıştırın. 05 numaralı eğitim GPU ile yaklaşık 1 saat sürer (RTX 4060) (`EPOCHS` ayarlanabilir).
+Notebook'ları sırayla (01 → 06) çalıştırın. 04 numaralı eğitim GPU ile yaklaşık 1 saat sürer (RTX 4060) (`EPOCHS` ayarlanabilir).
 
 ## Sonuçlar
 Bütün sonuçlar sahneye göre bölünmüş, sızıntısız test kümesinde ölçülmüştür. Temel model **orijinal**dir.
 
-### 1. Klasik yöntem — HOG + SVM (03)
+### 1. Klasik yöntem — HOG + SVM (02)
 | Ön işleme | Doğruluk | Silah F1 |
 |---|---|---|
 | orijinal | 0.637 | 0.614 |
@@ -55,7 +54,7 @@ Bütün sonuçlar sahneye göre bölünmüş, sızıntısız test kümesinde öl
 | keskinleştirme | 0.606 | 0.580 |
 | karanlık (γ=3) | 0.563 | 0.568 |
 
-### 2. YOLO11n — ön işleme varyantları, test kümesi (05)
+### 2. YOLO11n — ön işleme varyantları, test kümesi (04)
 | Varyant | mAP@0.5 | Silah AP@0.5 |
 |---|---|---|
 | **medyan** | **0.734** | **0.661** |
@@ -71,7 +70,7 @@ Bütün sonuçlar sahneye göre bölünmüş, sızıntısız test kümesinde öl
 Görüntüyü iyileştiren ön işlemeler orijinalle aynı düzeyde (±1 puan), bilgi yok eden dönüşümler 2–6 puan kaybettiriyor.
 Sızıntılı Roboflow bölmesinde keskinleştirme 0.735 ile en iyi görünüyordu; sızıntısız test kümesinde bu üstünlük kayboldu.
 
-### 2b. Daha büyük model — orijinal veri (05'in son bölümü)
+### 2b. Daha büyük model — orijinal veri (04'ün son bölümü)
 | Model | Kişi AP@0.5 | Silah AP@0.5 | mAP@0.5 |
 |---|---|---|---|
 | YOLO11n, 416, 30 epoch (temel) | 0.808 | 0.639 | 0.723 |
@@ -82,16 +81,16 @@ Sızıntılı Roboflow bölmesinde keskinleştirme 0.735 ile en iyi görünüyor
 Modeli büyütmek ön işlemeden çok daha fazla kazandırdı (YOLO11s: +4.3 puan). YOLO11m'nin daha kötü çıkması,
 başarıyı artık verinin çeşitliliğinin sınırladığını gösteriyor.
 
-### 3. Dayanıklılık ve restorasyon (06)
+### 3. Dayanıklılık ve restorasyon (05)
 - **Karanlık augment** ile eğitilen model, çok karanlık görüntülerde (γ=5) orijinal modelin yaklaşık 2 katı başarı verdi (0.598'e karşı 0.317).
 - **Medyan filtre** tuz-biber gürültüsüne karşı modeli neredeyse bağışık yaptı (%20 gürültüde 0.561'e karşı 0.331), ama Gauss gürültüsünde zarar verdi.
 - Yeniden eğitim olmadan restorasyon, kaybedilen başarının önemli kısmını geri kazandırdı:
   tuz-biber + medyan kaybın **tamamını**, düşük kontrast + CLAHE **%78**'ini, Gauss gürültü + bilateral **%58**'ini.
 - Yanlış filtre zarar verir: tuz-biber gürültüsüne Gauss filtre başarıyı 0.587'den 0.419'a düşürdü.
 
-![Dayanıklılık](sonuclar/06_dayaniklilik_map50.png)
-![Restorasyon](sonuclar/06_restorasyon.png)
+![Dayanıklılık](sonuclar/05_dayaniklilik_map50.png)
+![Restorasyon](sonuclar/05_restorasyon.png)
 
-Ayrıntılı yorumlar her notebook'un sonunda ve `07_sonuclar_ve_demo.ipynb` içindedir.
+Ayrıntılı yorumlar her notebook'un sonunda ve `06_sonuclar_ve_demo.ipynb` içindedir.
 
-> Eğitilmiş model ağırlıkları (`runs/`) depoya eklenmemiştir; 05 numaralı notebook çalıştırılarak yeniden üretilebilir.
+> Eğitilmiş model ağırlıkları (`runs/`) depoya eklenmemiştir; 04 numaralı notebook çalıştırılarak yeniden üretilebilir.

@@ -1,8 +1,7 @@
 # Projenin Python (.py) dosyaları
 
-Bu klasördeki dosyalar, proje klasöründeki notebook'ların (`01_...ipynb` – `07_...ipynb`) **proje adımlarını** içerir
+Bu klasördeki dosyalar, proje klasöründeki notebook'ların (`01_...ipynb` – `06_...ipynb`) **proje adımlarını** içerir
 (yalnızca göstermelik örnek görüntü hücreleri çıkarılmıştır; tablolar, deneyler ve sonuç grafikleri aynıdır).
-`02_goruntu_isleme_teknikleri.ipynb` yalnızca tekniklerin tek bir örnek görüntü üzerinde gösterimi olduğu için buraya alınmamıştır.
 Notebook'taki açıklama (markdown) hücreleri yorum satırı olarak korunmuştur; hücreler `# %%` ile ayrılır
 (VS Code veya Spyder'da hücre hücre de çalıştırılabilir). Bütün görüntü işleme fonksiyonları proje klasöründeki
 `dip_utils.py` dosyasındadır.
@@ -12,11 +11,11 @@ Proje klasöründen (bir üst klasör), sırayla:
 
 ```
 python py_dosyalari/01_veri_kesfi.py                  # veri keşfi + sızıntısız (sahneye göre) bölmenin uygulanması
-python py_dosyalari/03_klasik_yontem_hog_svm.py       # HOG + SVM (~13 dk)
-python py_dosyalari/04_veri_varyantlari.py            # ön işlemeli veri varyantları
-python py_dosyalari/05_yolo_egitim.py                 # YOLO eğitimleri (GPU ile ~1 saat + büyük modeller ~3 saat)
-python py_dosyalari/06_dayaniklilik_testleri.py       # bozulma ve restorasyon testleri (~15 dk)
-python py_dosyalari/07_sonuclar_ve_demo.py            # sonuçların özeti (+ kamera/video demosu)
+python py_dosyalari/02_klasik_yontem_hog_svm.py       # HOG + SVM (~13 dk)
+python py_dosyalari/03_veri_varyantlari.py            # ön işlemeli veri varyantları
+python py_dosyalari/04_yolo_egitim.py                 # YOLO eğitimleri (GPU ile ~1 saat + büyük modeller ~3 saat)
+python py_dosyalari/05_dayaniklilik_testleri.py       # bozulma ve restorasyon testleri (~15 dk)
+python py_dosyalari/06_sonuclar_ve_demo.py            # sonuçların özeti (+ kamera/video demosu)
 ```
 
 - **Veri seti:** Roboflow *Weapon Detection CCTV v3* (YOLOv8 formatı); `train/`, `valid/`, `test/` klasörleri proje klasöründe olmalı.
@@ -25,8 +24,8 @@ python py_dosyalari/07_sonuclar_ve_demo.py            # sonuçların özeti (+ k
 - Eğitilmiş modeller (`runs/`) varsa eğitim atlanır, sadece ölçüm yapılır.
 - **Demo** (PowerShell, proje klasöründen; pencereyi kapatmak için **q**):
   ```
-  $env:DEMO="ornek_videolar\soyguncu_tabanca.mp4"; python py_dosyalari/07_sonuclar_ve_demo.py   # video dosyası
-  $env:DEMO="0"; python py_dosyalari/07_sonuclar_ve_demo.py                                        # web kamerası
+  $env:DEMO="ornek_videolar\soyguncu_tabanca.mp4"; python py_dosyalari/06_sonuclar_ve_demo.py   # video dosyası
+  $env:DEMO="0"; python py_dosyalari/06_sonuclar_ve_demo.py                                        # web kamerası
   $env:DEMO_MODEL="orijinal"     # isteğe bağlı: temel model (varsayılan en iyi model YOLO11s 640)
   Remove-Item Env:DEMO, Env:DEMO_MODEL -ErrorAction SilentlyContinue                                # demoyu kapat
   ```

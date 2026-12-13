@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-"""05 — YOLO ile Silah Tespiti: Ön İşleme Varyantlarıyla Eğitim
+"""04 — YOLO ile Silah Tespiti: Ön İşleme Varyantlarıyla Eğitim
 
-Bu dosya 05_yolo_egitim.ipynb notebook'undan otomatik üretilmiştir; içerik notebook ile aynıdır.
-Çalıştırma (proje klasöründen):   python py_dosyalari/05_yolo_egitim.py
+Bu dosya 04_yolo_egitim.ipynb notebook'undan otomatik üretilmiştir; içerik notebook ile aynıdır.
+Çalıştırma (proje klasöründen):   python py_dosyalari/04_yolo_egitim.py
 - Tablolar konsola yazdırılır.
 - Grafikler sonuclar/ klasörüne kaydedilir; ekranda görmek için:  set GRAFIK_GOSTER=1  (Windows)
 - Veri seti (train/ valid/ test/) proje klasöründe olmalıdır; önce 01_veri_kesfi.py çalıştırılmalıdır.
@@ -24,7 +24,7 @@ if not os.environ.get("GRAFIK_GOSTER"):
         _GRAFIK.mkdir(parents=True, exist_ok=True)
         for n in plt.get_fignums():
             _sayac[0] += 1
-            plt.figure(n).savefig(_GRAFIK / f"05_yolo_egitim_{_sayac[0]:02d}.png", bbox_inches="tight")
+            plt.figure(n).savefig(_GRAFIK / f"04_yolo_egitim_{_sayac[0]:02d}.png", bbox_inches="tight")
         plt.close("all")
     plt.show = _kaydet_goster
 
@@ -38,7 +38,7 @@ def _goster(x):
 
 if __name__ == "__main__":   # Windows: YOLO veri yükleyici işçileri bu dosyayı yeniden içe aktarır
     # %% [markdown]
-    # # 05 — YOLO ile Silah Tespiti: Ön İşleme Varyantlarıyla Eğitim
+    # # 04 — YOLO ile Silah Tespiti: Ön İşleme Varyantlarıyla Eğitim
     #
     # Her veri varyantı için aynı ayarlarla bir **YOLO11n** (Ultralytics) nesne tespit modeli eğitiyoruz.
     # Tek değişken **görüntüye uygulanan ön işleme** olduğu için sonuç farkları doğrudan ön işlemenin etkisini gösterir.
@@ -97,7 +97,7 @@ if __name__ == "__main__":   # Windows: YOLO veri yükleyici işçileri bu dosya
     EXPERIMENTS = {"orijinal": du.original_yaml()}
     for n in list(du.VARIANTS) + ["karanlik_aug"]:
         y = du.VARIANT_ROOT / n / "data.yaml"
-        assert y.exists(), f"{y} yok — önce 04_veri_varyantlari.ipynb çalıştırılmalı"
+        assert y.exists(), f"{y} yok — önce 03_veri_varyantlari.ipynb çalıştırılmalı"
         EXPERIMENTS[n] = y
     _goster(list(EXPERIMENTS))
 
@@ -139,7 +139,7 @@ if __name__ == "__main__":   # Windows: YOLO veri yükleyici işçileri bu dosya
         rows.append(dict(varyant=name, **r))
         print(f"{name:17s} mAP50={r['mAP50']:.3f}  silah AP50={r['silah_AP50']:.3f}  silah R={r['silah_R']:.3f}")
     res = pd.DataFrame(rows).set_index("varyant").round(4)
-    res.to_csv(du.RESULTS / "05_yolo_varyant_sonuclari.csv")
+    res.to_csv(du.RESULTS / "04_yolo_varyant_sonuclari.csv")
     _goster(res)
 
     # %% [markdown]
@@ -177,7 +177,7 @@ if __name__ == "__main__":   # Windows: YOLO veri yükleyici işçileri bu dosya
     ax[1].set_yticks(y); ax[1].set_yticklabels(d.index); ax[1].legend(loc="lower right"); ax[1].set_title("Silah sınıfı")
     for i, v in enumerate(d.silah_AP50): ax[1].text(v + .005, i - .2, f"{v:.3f}", va="center", fontsize=8)
     plt.suptitle("YOLO11n — ön işleme varyantlarının test başarısı (kesikli çizgi: orijinal)")
-    plt.tight_layout(); plt.savefig(du.RESULTS / "05_yolo_varyantlar.png"); plt.show()
+    plt.tight_layout(); plt.savefig(du.RESULTS / "04_yolo_varyantlar.png"); plt.show()
 
     # %%
     # Orijinale göre fark (puan)
@@ -197,7 +197,7 @@ if __name__ == "__main__":   # Windows: YOLO veri yükleyici işçileri bu dosya
         ax[2].plot(c.epoch, c["metrics/mAP50(B)"], ls, label=name)
     for a, t in zip(ax, ["eğitim kutu kaybı", "doğrulama kutu kaybı", "doğrulama mAP@0.5"]): a.set_title(t); a.set_xlabel("epoch")
     ax[2].legend(fontsize=8)
-    plt.tight_layout(); plt.savefig(du.RESULTS / "05_egitim_egrileri.png"); plt.show()
+    plt.tight_layout(); plt.savefig(du.RESULTS / "04_egitim_egrileri.png"); plt.show()
 
     # %%
     # Temel modelin karışıklık matrisi (Ultralytics tarafından eğitim sonunda üretilir)
@@ -233,7 +233,7 @@ if __name__ == "__main__":   # Windows: YOLO veri yükleyici işçileri bu dosya
     #   karanlıkta gri seviyeler sıkışıyor ve nesneler arka plana karışıyor.
     #
     # **3. Karanlık augment (`karanlik_aug`)** temiz test görüntülerinde orijinalden 1.4 puan düşük kaldı (0.709). Bu küçük bedelin karşılığı
-    # karanlık görüntülerde ortaya çıkıyor (06 numaralı notebook).
+    # karanlık görüntülerde ortaya çıkıyor (05 numaralı notebook).
     #
     # **Dikkat edilmesi gerekenler:**
     # - Her model tek bir tohumla (seed) eğitildi. Görüntüyü iyileştiren yöntemler arasındaki 1–2 puanlık farklar rastlantısal olabilir.
@@ -277,7 +277,7 @@ if __name__ == "__main__":   # Windows: YOLO veri yükleyici işçileri bu dosya
     for name, (m, ep, sz, bs) in BUYUK.items():   # her model eğitildiği boyutta test edilir
         rows.append(dict(deneme=etiket[name], **du.yolo_eval(du.RUNS / name / "weights" / "best.pt", yaml_orj, "test", sz, BATCH, DEVICE)))
     buyuk = pd.DataFrame(rows).set_index("deneme").round(4)
-    buyuk.to_csv(du.RESULTS / "05_buyuk_model.csv")
+    buyuk.to_csv(du.RESULTS / "04_buyuk_model.csv")
     tb = buyuk[["kisi_AP50", "silah_AP50", "mAP50", "silah_P", "silah_R"]]
     tb.columns = ["Kişi AP@0.5", "Silah AP@0.5", "Ortalama (mAP@0.5)", "Silah isabet (P)", "Silah yakalama (R)"]
     print("=== Büyük modeller ve uzun eğitim (orijinal veri) — ilk satır temel model ===")
@@ -293,7 +293,7 @@ if __name__ == "__main__":   # Windows: YOLO veri yükleyici işçileri bu dosya
     ax[0].axhline(0.80, color="k", ls="--", lw=1, label="hedef 0.80")
     ax[0].set_title("doğrulama mAP@0.5"); ax[1].set_title("doğrulama kutu kaybı")
     for a in ax: a.set_xlabel("epoch"); a.legend(fontsize=8)
-    plt.tight_layout(); plt.savefig(du.RESULTS / "05_buyuk_model.png"); plt.show()
+    plt.tight_layout(); plt.savefig(du.RESULTS / "04_buyuk_model.png"); plt.show()
 
     # %% [markdown]
     # **Yorum:**

@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-"""06 — Dayanıklılık (Robustness) Testleri ve Görüntü Restorasyonu
+"""05 — Dayanıklılık (Robustness) Testleri ve Görüntü Restorasyonu
 
-Bu dosya 06_dayaniklilik_testleri.ipynb notebook'undan otomatik üretilmiştir; içerik notebook ile aynıdır.
-Çalıştırma (proje klasöründen):   python py_dosyalari/06_dayaniklilik_testleri.py
+Bu dosya 05_dayaniklilik_testleri.ipynb notebook'undan otomatik üretilmiştir; içerik notebook ile aynıdır.
+Çalıştırma (proje klasöründen):   python py_dosyalari/05_dayaniklilik_testleri.py
 - Tablolar konsola yazdırılır.
 - Grafikler sonuclar/ klasörüne kaydedilir; ekranda görmek için:  set GRAFIK_GOSTER=1  (Windows)
 - Veri seti (train/ valid/ test/) proje klasöründe olmalıdır; önce 01_veri_kesfi.py çalıştırılmalıdır.
@@ -24,7 +24,7 @@ if not os.environ.get("GRAFIK_GOSTER"):
         _GRAFIK.mkdir(parents=True, exist_ok=True)
         for n in plt.get_fignums():
             _sayac[0] += 1
-            plt.figure(n).savefig(_GRAFIK / f"06_dayaniklilik_testleri_{_sayac[0]:02d}.png", bbox_inches="tight")
+            plt.figure(n).savefig(_GRAFIK / f"05_dayaniklilik_testleri_{_sayac[0]:02d}.png", bbox_inches="tight")
         plt.close("all")
     plt.show = _kaydet_goster
 
@@ -38,7 +38,7 @@ def _goster(x):
 
 if __name__ == "__main__":   # Windows: YOLO veri yükleyici işçileri bu dosyayı yeniden içe aktarır
     # %% [markdown]
-    # # 06 — Dayanıklılık (Robustness) Testleri ve Görüntü Restorasyonu
+    # # 05 — Dayanıklılık (Robustness) Testleri ve Görüntü Restorasyonu
     #
     # Gerçek kamera görüntüleri eğitim verisinden farklı olabilir: gece çekimi, sensör gürültüsü, bulanıklık, düşük çözünürlük,
     # yoğun sıkıştırma... Bu notebook'ta:
@@ -52,7 +52,7 @@ if __name__ == "__main__":   # Windows: YOLO veri yükleyici işçileri bu dosya
     # 3. **Restorasyon:** orijinal modelin önüne bir görüntü iyileştirme adımı koyarak (ör. karanlık görüntüye CLAHE,
     #    gürültülü görüntüye medyan) kaybedilen başarının ne kadarının geri kazanılabildiğini ölçüyoruz.
     #
-    # > Ön koşul: 05 numaralı notebook ile modeller eğitilmiş olmalı.
+    # > Ön koşul: 04 numaralı notebook ile modeller eğitilmiş olmalı.
 
     # %%
     import sys, os
@@ -110,7 +110,7 @@ if __name__ == "__main__":   # Windows: YOLO veri yükleyici işçileri bu dosya
     # ## 2. Bozulma testleri (birkaç dakika sürer, sonuçlar CSV'ye kaydedilir)
 
     # %%
-    CSV = du.RESULTS / "06_dayaniklilik.csv"
+    CSV = du.RESULTS / "05_dayaniklilik.csv"
     if CSV.exists():
         rob = pd.read_csv(CSV)
     else:
@@ -139,8 +139,8 @@ if __name__ == "__main__":   # Windows: YOLO veri yükleyici işçileri bu dosya
         axes[0, 0].legend(fontsize=8); axes[0, 0].set_ylabel(metric); axes[1, 0].set_ylabel(metric)
         fig.suptitle(title, fontsize=13); plt.tight_layout(); plt.savefig(du.RESULTS / fname); plt.show()
 
-    plot_rob("mAP50", "Bozulma şiddetine göre mAP@0.5 (soldan sağa: bozulma artıyor)", "06_dayaniklilik_map50.png")
-    _goster(plot_rob("silah_AP50", "Bozulma şiddetine göre SİLAH AP@0.5", "06_dayaniklilik_silah.png"))
+    plot_rob("mAP50", "Bozulma şiddetine göre mAP@0.5 (soldan sağa: bozulma artıyor)", "05_dayaniklilik_map50.png")
+    _goster(plot_rob("silah_AP50", "Bozulma şiddetine göre SİLAH AP@0.5", "05_dayaniklilik_silah.png"))
 
     # %%
     # Özet: her bozulmanın en şiddetli 2 seviyesinde ortalama mAP50
@@ -176,7 +176,7 @@ if __name__ == "__main__":   # Windows: YOLO veri yükleyici işçileri bu dosya
         "düşük çözünürlük (÷4)": (lambda x, i: du.low_res(x, 4), {
             "yok": lambda x: x, "unsharp k=1": lambda x: du.unsharp(x, 1), "unsharp k=2": lambda x: du.unsharp(x, 2)}),
     }
-    CSV2 = du.RESULTS / "06_restorasyon.csv"
+    CSV2 = du.RESULTS / "05_restorasyon.csv"
     if CSV2.exists():
         rest = pd.read_csv(CSV2)
     else:
@@ -212,7 +212,7 @@ if __name__ == "__main__":   # Windows: YOLO veri yükleyici işçileri bu dosya
         for i, v in enumerate(s.mAP50): ax.text(i, v + .01, f"{v:.2f}", ha="center", fontsize=8)
     for ax in axes.ravel()[len(ds):]: ax.axis("off")
     axes[0, 0].legend(fontsize=8); fig.suptitle("Restorasyon: orijinal model + görüntü iyileştirme (mAP@0.5; gri = iyileştirme yok)")
-    plt.tight_layout(); plt.savefig(du.RESULTS / "06_restorasyon.png"); plt.show()
+    plt.tight_layout(); plt.savefig(du.RESULTS / "05_restorasyon.png"); plt.show()
 
     # %% [markdown]
     # ## Yorum

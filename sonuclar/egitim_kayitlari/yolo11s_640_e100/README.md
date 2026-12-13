@@ -1,6 +1,6 @@
 # Eğitim kaydı — YOLO11s, 640 piksel, 100 epoch (orijinal veri)
 
-Projedeki en iyi model. 05 numaralı notebook'un son bölümünde ("Daha büyük model ve daha uzun eğitim") özetlenir.
+Projedeki en iyi model. 04 numaralı notebook'un son bölümünde ("Daha büyük model ve daha uzun eğitim") özetlenir.
 Eğitilmiş ağırlıklar: `runs/orijinal_yolo11s_e100_640/weights/best.pt` (depoya eklenmez, 19 MB).
 
 ## Kim, ne zaman, nerede
@@ -18,7 +18,7 @@ Eğitilmiş ağırlıklar: `runs/orijinal_yolo11s_e100_640/weights/best.pt` (dep
    ```
    python egitim_scripti.py <proje_klasoru> yolo11s.pt 100 orijinal_yolo11s_e100_640 640 16
    ```
-   05'teki varyant eğitimleriyle **aynı ayarlar**; farklı olan yalnızca model, epoch (30 → 100), görüntü boyutu (416 → 640) ve batch (32 → 16, bellek için):
+   04'teki varyant eğitimleriyle **aynı ayarlar**; farklı olan yalnızca model, epoch (30 → 100), görüntü boyutu (416 → 640) ve batch (32 → 16, bellek için):
    `seed=0, deterministic=True, hsv_h=hsv_s=hsv_v=0 (parlaklık augment'i kapalı), patience=0, optimizer=auto (Ultralytics AdamW'yi seçti, lr=0.001667; lr0=0.01 bu durumda kullanılmaz), mosaic=1.0 (son 10 epoch kapalı), fliplr=0.5, scale=0.5, translate=0.1`.
    Bütün ayarların tam listesi: `args.yaml`.
 3. Her epoch sonunda doğrulama (valid) kümesinde ölçüm yapıldı → `results.csv`, `results.png`.

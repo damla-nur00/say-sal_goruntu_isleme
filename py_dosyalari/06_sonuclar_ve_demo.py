@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-"""07 — Sonuçların Özeti ve Kamera/Video Demosu
+"""06 — Sonuçların Özeti ve Kamera/Video Demosu
 
-Bu dosya 07_sonuclar_ve_demo.ipynb notebook'undan otomatik üretilmiştir; içerik notebook ile aynıdır.
-Çalıştırma (proje klasöründen):   python py_dosyalari/07_sonuclar_ve_demo.py
+Bu dosya 06_sonuclar_ve_demo.ipynb notebook'undan otomatik üretilmiştir; içerik notebook ile aynıdır.
+Çalıştırma (proje klasöründen):   python py_dosyalari/06_sonuclar_ve_demo.py
 - Tablolar konsola yazdırılır.
 - Grafikler sonuclar/ klasörüne kaydedilir; ekranda görmek için:  set GRAFIK_GOSTER=1  (Windows)
 - Veri seti (train/ valid/ test/) proje klasöründe olmalıdır; önce 01_veri_kesfi.py çalıştırılmalıdır.
@@ -24,7 +24,7 @@ if not os.environ.get("GRAFIK_GOSTER"):
         _GRAFIK.mkdir(parents=True, exist_ok=True)
         for n in plt.get_fignums():
             _sayac[0] += 1
-            plt.figure(n).savefig(_GRAFIK / f"07_sonuclar_ve_demo_{_sayac[0]:02d}.png", bbox_inches="tight")
+            plt.figure(n).savefig(_GRAFIK / f"06_sonuclar_ve_demo_{_sayac[0]:02d}.png", bbox_inches="tight")
         plt.close("all")
     plt.show = _kaydet_goster
 
@@ -37,7 +37,7 @@ def _goster(x):
     print()
 
 # %% [markdown]
-# # 07 — Sonuçların Özeti ve Kamera/Video Demosu
+# # 06 — Sonuçların Özeti ve Kamera/Video Demosu
 #
 # Bu notebook önceki notebook'larda kaydedilen sonuç tablolarını (`sonuclar/` klasörü) bir araya getirir,
 # en iyi sistemi seçer ve bir video dosyası veya web kamerası üzerinde canlı silah tespiti demosu yapar.
@@ -67,10 +67,10 @@ def show(imgs, titles=None, cols=4, size=3.2, cmap="gray", suptitle=None, save=N
 import torch
 from ultralytics import YOLO
 DEVICE = 0 if torch.cuda.is_available() else "cpu"
-hog = pd.read_csv(du.RESULTS / "03_hog_svm_onisleme.csv", index_col=0)
-yolo = pd.read_csv(du.RESULTS / "05_yolo_varyant_sonuclari.csv", index_col=0)
-rob = pd.read_csv(du.RESULTS / "06_dayaniklilik.csv")
-rest = pd.read_csv(du.RESULTS / "06_restorasyon.csv")
+hog = pd.read_csv(du.RESULTS / "02_hog_svm_onisleme.csv", index_col=0)
+yolo = pd.read_csv(du.RESULTS / "04_yolo_varyant_sonuclari.csv", index_col=0)
+rob = pd.read_csv(du.RESULTS / "05_dayaniklilik.csv")
+rest = pd.read_csv(du.RESULTS / "05_restorasyon.csv")
 
 # %% [markdown]
 # ## 1. Klasik yöntem (HOG+SVM) ile derin öğrenme (YOLO) — ön işleme etkisinin karşılaştırılması
@@ -86,7 +86,7 @@ cmp = pd.DataFrame({
 }).round(2)
 ax = cmp.plot.barh(figsize=(9, 4.5), color=["#dd8452", "#c44e52", "#4c72b0"])
 ax.axvline(0, color="k", lw=.8); ax.set_xlabel("orijinale göre fark (puan)")
-ax.set_title("Ön işlemenin etkisi: klasik yöntem vs. YOLO"); plt.tight_layout(); plt.savefig(du.RESULTS / "07_karsilastirma.png"); plt.show()
+ax.set_title("Ön işlemenin etkisi: klasik yöntem vs. YOLO"); plt.tight_layout(); plt.savefig(du.RESULTS / "06_karsilastirma.png"); plt.show()
 _goster(cmp)
 
 # %% [markdown]
@@ -102,10 +102,10 @@ sinif.columns = ["Kişi AP@0.5", "Silah AP@0.5", "Ortalama (mAP@0.5)", "Silah is
 _goster(sinif.style.background_gradient(cmap="RdYlGn", axis=0).format("{:.3f}"))
 
 # %% [markdown]
-# ### Daha büyük model (orijinal veri, 05'in son bölümü)
+# ### Daha büyük model (orijinal veri, 04'ün son bölümü)
 
 # %%
-buyuk = pd.read_csv(du.RESULTS / "05_buyuk_model.csv", index_col=0)
+buyuk = pd.read_csv(du.RESULTS / "04_buyuk_model.csv", index_col=0)
 tb = buyuk[["kisi_AP50", "silah_AP50", "mAP50", "silah_P", "silah_R"]]
 tb.columns = ["Kişi AP@0.5", "Silah AP@0.5", "Ortalama (mAP@0.5)", "Silah isabet (P)", "Silah yakalama (R)"]
 _goster(tb.style.background_gradient(cmap="RdYlGn", axis=0).format("{:.3f}"))
@@ -137,7 +137,7 @@ _goster(tbl.round(3))
 # Veri seti sahneye göre yeniden bölündü; bütün sonuçlar sızıntısız test kümesinde (338 görüntü, 406 silah) ölçüldü.
 # Sızıntılı bölmede en iyi görünen keskinleştirmenin üstünlüğü yeni bölmede kayboldu: **sızıntı, yöntem karşılaştırmasının sonucunu değiştirebiliyor.**
 #
-# **3. Ön işleme ile eğitim (03, 05):** Temel model **orijinal**: kişi AP@0.5 = 0.808, silah AP@0.5 = 0.639, ortalaması mAP@0.5 = 0.723.
+# **3. Ön işleme ile eğitim (02, 04):** Temel model **orijinal**: kişi AP@0.5 = 0.808, silah AP@0.5 = 0.639, ortalaması mAP@0.5 = 0.723.
 #   Silah, küçük nesne olduğu için her modelde kişiden 15–19 puan daha zor bulunuyor.
 # - İki yöntemde de en iyi ön işleme **medyan filtre** oldu: HOG+SVM'de silah F1 0.614 → 0.635, YOLO'da mAP@0.5 0.723 → 0.734 (silah AP 0.639 → 0.661).
 #   Veri setindeki tuz-biber gürültüsü temizlendiği için beklenen bir sonuç.
@@ -145,7 +145,7 @@ _goster(tbl.round(3))
 # - Bilgi yok eden dönüşümler başarıyı düşürdü: düşük çözünürlük 0.704, sadece kenar 0.693, karanlık 0.665.
 #   Sadece kenar haritasıyla 0.69 elde edilmesi, silah tespitinde **şekil bilgisinin** en önemli ipucu olduğunu gösteriyor.
 #
-# **4. Dayanıklılık (06):**
+# **4. Dayanıklılık (05):**
 # - Karanlık görüntülere karşı en etkili yöntem **eğitimde karanlık augment** oldu (γ=5'te 0.317 → 0.598); temiz görüntüde bedeli sadece 1.4 puan.
 # - **Medyan filtre** tuz-biber gürültüsüne karşı modeli neredeyse bağışık yaptı ama Gauss gürültüsünde zarar verdi.
 #   Doğru filtre gürültünün türüne göre seçilmeli; yanlış filtre (tuz-bibere Gauss) başarıyı daha da düşürüyor.
@@ -153,7 +153,7 @@ _goster(tbl.round(3))
 #   tuz-biber + medyan kaybın tamamını, düşük kontrast + CLAHE %78'ini, Gauss gürültü + bilateral %58'ini.
 # - Hareket bulanıklığı, nesnenin önünün kapanması ve düşük çözünürlük görüntü işleme ile kurtarılamadı.
 #
-# **5. Daha büyük model (05):** Orijinal veriyle YOLO11n yerine **YOLO11s** ve 100 epoch eğitim ortalamayı 0.723 → 0.766'ya,
+# **5. Daha büyük model (04):** Orijinal veriyle YOLO11n yerine **YOLO11s** ve 100 epoch eğitim ortalamayı 0.723 → 0.766'ya,
 # silahı 0.639 → 0.697'ye çıkardı; ön işlemelerin hiçbiri bu kadar fark yaratmadı. 640 piksel eğitimle en iyi sonuç alındı
 # (ortalama **0.772**, silah **0.707**). Daha büyük **YOLO11m** ise daha kötü çıktı (0.753): başarıyı artık model boyutu değil
 # verinin çeşitliliği sınırlıyor.

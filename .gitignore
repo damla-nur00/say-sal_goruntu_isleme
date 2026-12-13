@@ -18,3 +18,11 @@ ornek_videolar/
 sonuclar/py_grafikler/
 # Sanal ortam
 .venv/
+# Projede kullanılmayan notebook ve grafikleri (yalnızca yerelde)
+02_goruntu_isleme_teknikleri.ipynb
+sonuclar/02_cctv_kosullari.png
+sonuclar/02_hist_esitleme.png
+sonuclar/02_karanlik_iyilestirme.png
+sonuclar/02_kenar.png
+sonuclar/02_keskinlestirme.png
+sonuclar/02_nokta_islemleri.png

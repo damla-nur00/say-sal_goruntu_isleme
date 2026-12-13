@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-"""04 — İşlenmiş Veri Seti Varyantlarının Oluşturulması
+"""03 — İşlenmiş Veri Seti Varyantlarının Oluşturulması
 
-Bu dosya 04_veri_varyantlari.ipynb notebook'undan otomatik üretilmiştir; içerik notebook ile aynıdır.
-Çalıştırma (proje klasöründen):   python py_dosyalari/04_veri_varyantlari.py
+Bu dosya 03_veri_varyantlari.ipynb notebook'undan otomatik üretilmiştir; içerik notebook ile aynıdır.
+Çalıştırma (proje klasöründen):   python py_dosyalari/03_veri_varyantlari.py
 - Tablolar konsola yazdırılır.
 - Grafikler sonuclar/ klasörüne kaydedilir; ekranda görmek için:  set GRAFIK_GOSTER=1  (Windows)
 - Veri seti (train/ valid/ test/) proje klasöründe olmalıdır; önce 01_veri_kesfi.py çalıştırılmalıdır.
@@ -24,7 +24,7 @@ if not os.environ.get("GRAFIK_GOSTER"):
         _GRAFIK.mkdir(parents=True, exist_ok=True)
         for n in plt.get_fignums():
             _sayac[0] += 1
-            plt.figure(n).savefig(_GRAFIK / f"04_veri_varyantlari_{_sayac[0]:02d}.png", bbox_inches="tight")
+            plt.figure(n).savefig(_GRAFIK / f"03_veri_varyantlari_{_sayac[0]:02d}.png", bbox_inches="tight")
         plt.close("all")
     plt.show = _kaydet_goster
 
@@ -37,7 +37,7 @@ def _goster(x):
     print()
 
 # %% [markdown]
-# # 04 — İşlenmiş Veri Seti Varyantlarının Oluşturulması
+# # 03 — İşlenmiş Veri Seti Varyantlarının Oluşturulması
 #
 # YOLO modelini farklı ön işlemelerle eğitip karşılaştırmak için veri setinin **tamamına** (train, valid, test)
 # aynı işlemi uygulayıp ayrı klasörlere kaydediyoruz. Etiketler değişmez (geometrik işlem yok).
@@ -52,7 +52,7 @@ def _goster(x):
 # | `kenar_sobel` | sadece Sobel gradyan büyüklüğü | Sadece şekil/kenar bilgisi yeterli mi? |
 # | `dusuk_coz` | 4× küçült + büyüt (104 px) | Düşük çözünürlüklü kamerada ne olur? |
 # | `karanlik` | gamma γ=3 | Tamamen karanlık (gece) veriyle ne olur? |
-# | `karanlik_aug` | eğitim görüntülerinin yarısı rastgele karartılır, valid/test orijinal | Karanlık augment modeli gece koşullarına dayanıklı yapar mı? (06'da test) |
+# | `karanlik_aug` | eğitim görüntülerinin yarısı rastgele karartılır, valid/test orijinal | Karanlık augment modeli gece koşullarına dayanıklı yapar mı? (05'te test) |
 #
 # > Not: Veri seti zaten gri tonlamalı olduğu için "renkli → siyah-beyaz" deneyi yapılamaz.
 

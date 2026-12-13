@@ -229,7 +229,7 @@ plt.tight_layout(); plt.savefig(du.RESULTS / "01_histogram.png"); plt.show()
 # **Yorum:**
 # - Kanallar arası fark 0 → veri seti **zaten siyah-beyaz**. Bu yüzden "renkliyi gri yapıp karşılaştırma" deneyi bu veri setinde anlamsız;
 #   bunun yerine *parlaklık, kontrast, gürültü, bulanıklık, çözünürlük, kenar* gibi diğer görüntü işleme etkilerini inceleyeceğiz.
-# - Görüntülerde tuz-biber gürültüsü gözle görülüyor → **medyan filtre** bir ön işleme adayı (bkz. 02 ve 05 numaralı notebook'lar).
+# - Görüntülerde tuz-biber gürültüsü gözle görülüyor → **medyan filtre** bir ön işleme adayı (bkz. 04 numaralı notebook).
 
 # %% [markdown]
 # ## 5. Veri sızıntısı kontrolü ve sahneye göre yeniden bölme
@@ -349,7 +349,7 @@ _goster(sizinti_tablosu(diskte))
 # %% [markdown]
 # **Sonuç:** Yeni bölmede valid ve test'teki hiçbir görüntünün eğitimde (0,75 eşiğinde bile) benzeri yok. Test kümesi büyüdü
 # (264 → 338 görüntü) ve silah sayısı **72'den 406'ya** çıktı; silah metrikleri artık çok daha fazla örnekle ölçülüyor.
-# Bundan sonraki bütün notebook'lar (02–07) bu yeni bölmeyi kullanır.
+# Bundan sonraki bütün notebook'lar (02–06) bu yeni bölmeyi kullanır.
 #
 # Not: Sahne gruplaması yaklaşıktır; bazı büyük gruplar birden fazla sahneyi bir araya toplayabilir (ör. sahne 0'da aynı ofisin
 # yakın çekimleri). Bu gruplar zaten train'de kaldığı için sızıntıya yol açmaz.

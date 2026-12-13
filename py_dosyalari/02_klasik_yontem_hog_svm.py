@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-"""03 — Klasik Yöntem: HOG Öznitelikleri + SVM
+"""02 — Klasik Yöntem: HOG Öznitelikleri + SVM
 
-Bu dosya 03_klasik_yontem_hog_svm.ipynb notebook'undan otomatik üretilmiştir; içerik notebook ile aynıdır.
-Çalıştırma (proje klasöründen):   python py_dosyalari/03_klasik_yontem_hog_svm.py
+Bu dosya 02_klasik_yontem_hog_svm.ipynb notebook'undan otomatik üretilmiştir; içerik notebook ile aynıdır.
+Çalıştırma (proje klasöründen):   python py_dosyalari/02_klasik_yontem_hog_svm.py
 - Tablolar konsola yazdırılır.
 - Grafikler sonuclar/ klasörüne kaydedilir; ekranda görmek için:  set GRAFIK_GOSTER=1  (Windows)
 - Veri seti (train/ valid/ test/) proje klasöründe olmalıdır; önce 01_veri_kesfi.py çalıştırılmalıdır.
@@ -24,7 +24,7 @@ if not os.environ.get("GRAFIK_GOSTER"):
         _GRAFIK.mkdir(parents=True, exist_ok=True)
         for n in plt.get_fignums():
             _sayac[0] += 1
-            plt.figure(n).savefig(_GRAFIK / f"03_klasik_yontem_hog_svm_{_sayac[0]:02d}.png", bbox_inches="tight")
+            plt.figure(n).savefig(_GRAFIK / f"02_klasik_yontem_hog_svm_{_sayac[0]:02d}.png", bbox_inches="tight")
         plt.close("all")
     plt.show = _kaydet_goster
 
@@ -37,7 +37,7 @@ def _goster(x):
     print()
 
 # %% [markdown]
-# # 03 — Klasik Yöntem: HOG Öznitelikleri + SVM
+# # 02 — Klasik Yöntem: HOG Öznitelikleri + SVM
 #
 # Derin öğrenmeden önce **klasik görüntü işleme** yaklaşımını deniyoruz:
 #
@@ -180,7 +180,7 @@ for name, f in PREPS.items():
     prep_res[name], preds[name], _ = run(hog_feats(a), hog_feats(b))
     print(f"{name:22s} doğruluk={prep_res[name]['dogruluk']:.3f}  silah F1={prep_res[name]['silah_F1']:.3f}")
 prep_df = pd.DataFrame(prep_res).T.round(3)
-prep_df.to_csv(du.RESULTS / "03_hog_svm_onisleme.csv"); _goster(prep_df)
+prep_df.to_csv(du.RESULTS / "02_hog_svm_onisleme.csv"); _goster(prep_df)
 
 # %%
 d = prep_df.sort_values("makro_F1")
@@ -191,7 +191,7 @@ ax.barh(y + .2, d.silah_F1, .4, label="silah F1", color="#c44e52")
 ax.set_yticks(y); ax.set_yticklabels(d.index); ax.axvline(prep_df.loc["orijinal", "makro_F1"], color="gray", ls="--", lw=1)
 ax.set_xlim(max(0, d[["makro_F1", "silah_F1"]].values.min() - .1), 1); ax.legend(); ax.set_title("HOG + SVM: ön işlemenin etkisi")
 for i, v in enumerate(d.makro_F1): ax.text(v + .003, i - .2, f"{v:.3f}", va="center", fontsize=8)
-plt.tight_layout(); plt.savefig(du.RESULTS / "03_hog_svm_onisleme.png"); plt.show()
+plt.tight_layout(); plt.savefig(du.RESULTS / "02_hog_svm_onisleme.png"); plt.show()
 
 # %% [markdown]
 # ## 5. En iyi ön işleme için karışıklık matrisi
@@ -202,7 +202,7 @@ fig, ax = plt.subplots(1, 2, figsize=(11, 4.3))
 for a, k in zip(ax, ["orijinal", best]):
     ConfusionMatrixDisplay(confusion_matrix(yte, preds[k], normalize="true"), display_labels=CLS3).plot(ax=a, values_format=".2f", colorbar=False, cmap="Blues")
     a.set_title(k)
-plt.tight_layout(); plt.savefig(du.RESULTS / "03_karisiklik.png"); plt.show()
+plt.tight_layout(); plt.savefig(du.RESULTS / "02_karisiklik.png"); plt.show()
 print(classification_report(yte, preds[best], target_names=CLS3, digits=3))
 
 # %% [markdown]

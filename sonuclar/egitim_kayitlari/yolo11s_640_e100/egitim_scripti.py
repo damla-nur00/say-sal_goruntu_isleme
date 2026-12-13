@@ -1,4 +1,4 @@
-"""Orijinal veriyle YOLO11s denemesi; 05 ile aynı ayarlar, sadece model ve epoch farklı.
+"""Orijinal veriyle YOLO11s denemesi; 04 ile aynı ayarlar, sadece model ve epoch farklı.
 Kullanım: python yolo11s_orijinal.py <proje_klasoru> <model.pt> <epoch> <isim>"""
 import sys, time
 from pathlib import Path
