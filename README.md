@@ -33,6 +33,16 @@ Not: Windows'ta bazı dosya adları çok uzun olduğu için proje klasörünü k
 
 Tüm görüntü işleme fonksiyonları `dip_utils.py` dosyasındadır. Grafikler ve tablolar `sonuclar/` klasörüne kaydedilir.
 
+## Canlı deneme ekranı
+`sunum.py`, modeli tarayıcıda denemek için iki sayfalı bir Streamlit uygulamasıdır:
+- **Canlı deneme:** görüntüyü boz → iyileştir → tespit sonuçlarını yan yana karşılaştır
+- **Video deneme:** örnek video, yüklenen video veya web kamerası üzerinde tespit
+
+```bash
+streamlit run sunum.py                 # ya da Windows'ta sunum_baslat.bat dosyasına çift tıklayın
+```
+Çalışması için eğitilmiş modeller (`runs/`) gerekir.
+
 ## Kurulum
 ```bash
 py -3.12 -m venv .venv                 # sanal ortam (Python 3.12)
