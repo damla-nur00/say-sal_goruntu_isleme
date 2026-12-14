@@ -1,15 +1,15 @@
 # -*- coding: utf-8 -*-
 """03 — İşlenmiş Veri Seti Varyantlarının Oluşturulması
 
-Bu dosya 03_veri_varyantlari.ipynb notebook'undan otomatik üretilmiştir; içerik notebook ile aynıdır.
-Çalıştırma (proje klasöründen):   python py_dosyalari/03_veri_varyantlari.py
+Bu dosya notebooklar/03_veri_varyantlari.ipynb notebook'undan otomatik üretilmiştir; içerik notebook ile aynıdır.
+Çalıştırma (proje klasöründen):   python 03_veri_varyantlari.py
 - Tablolar konsola yazdırılır.
 - Grafikler sonuclar/ klasörüne kaydedilir; ekranda görmek için:  set GRAFIK_GOSTER=1  (Windows)
 - Veri seti (train/ valid/ test/) proje klasöründe olmalıdır; önce 01_veri_kesfi.py çalıştırılmalıdır.
 """
 import os, sys
 from pathlib import Path
-PROJE = Path(__file__).resolve().parent.parent          # dip_utils.py ve veri seti burada
+PROJE = Path(__file__).resolve().parent          # dip_utils.py ve veri seti burada
 os.chdir(PROJE); sys.path.insert(0, str(PROJE))
 sys.stdout.reconfigure(encoding="utf-8")
 import matplotlib
